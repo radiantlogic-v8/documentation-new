@@ -121,7 +121,6 @@ The following properties apply to Microsoft Entra ID data source.
 | Proxy | Provide a value that points to the HTTP proxy server and port if your org requires a HTTP web proxy (e.g, `rli.vip.proxy.com:9090`) |
 | ProxySSL | Set the value to `true` if your org requires a HTTPS web proxy and SSL is used. Set the value to `false` if your org uses HTTP.
 | MFAEnabled | Enable this if your security policy enforces multifactor authentication on the account and you would like to fetch MFA data. | ENABLE_BATCH_WRITES | Enables batch write operations through the Microsoft Graph $batch endpoint for group member and group owner modifications (add, remove, and remove-all). When disabled (toggled off), the connector falls back to individual per-item calls.
-| BATCH_SIZE | Sets the maximum number of subrequests included in a single Microsoft Graph $batch call. Valid values are 1–20. If left blank, set to 0, or set to a negative value, the connector uses the default of 20. Values greater than 20 are limited to 20.
 
 In the Entra ID data source configuration page, you can also configure the [Microsoft Graph](https://learn.microsoft.com/en-us/graph/?view=graph-rest-1.0) object link properties to control what value (the Group DN as represented in the RadiantOne namespace, the Group display name, or the Group URL) is returned for "memberOf" and/or "member" attributes.
 
@@ -177,6 +176,15 @@ memberOf: group=ABCDcf66c9-e92e-4cf7-aa76-d3ccffb4a00e,Category=group,dc=entraid
 > The examples above show partial snippets for illustration and does not represent full response bodies. 
 
 These fields can also accept multiple attribute names, separated by commas. For example, to return display names for both `member` and `memberOf` attributes, enter `member,memberOf` in the LINKBYDISPLAYNAME field. 
+
+Additionally, when configuring a Microsoft Entra ID data source, the **Batch Updates** properties allow you to group multiple write sub-requests into Microsoft Graph `$batch` calls. Instead of issuing one call per changed member or owner, the connector combines the changes into batches of up to 20 sub-requests, reducing the number of HTTP requests sent to Microsoft Graph.
+
+> **Note:** Batch updates currently apply exclusively to group membership and ownership operations (adding, removing, and removing all members or owners). Other operations—such as user management, modifications to standard group attributes, and entity deletions—continue to be processed as individual per-item Microsoft Graph API calls.
+
+| Property | Type | Description |
+|---|---|---|
+| `ENABLE_BATCH_WRITES` | Boolean | Enables or disables batch write operations using the Microsoft Graph `$batch` endpoint for group member and owner modifications. Enabled by default. When set to `false`, the connector falls back to legacy per-item individual calls. |
+| `BATCH_SIZE` | Number | Defines the maximum number of subrequests included in a single Microsoft Graph `$batch` call. Microsoft Graph allows a maximum of 20 subrequests per `$batch` call. |
 
 ### Database Data Sources
 
