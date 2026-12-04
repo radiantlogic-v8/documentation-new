@@ -22,6 +22,8 @@ These release notes contain the following sections:
 
 - [V9-789, V9-998, and V9-1071]: Addressed the following vulnerabilities in v9.1: CVE-2026-114938, CVE-2025-22228, CVE-2026-2332, CVE-2026-22732, CVE-2026-41707, CVE-2026-47884, CVE-2026-59270, CVE-2024-38816, CVE-2024-38819, CVE-2025-41242, CVE-2025-41249, CVE-2026-19203, CVE-2026-22737, CVE-2026-22740, CVE-2026-41720, CVE-2026-41841, CVE-2026-41842, CVE-2026-41843, CVE-2026-41849, CVE-2026-41850, CVE-2026-41851, CVE-2026-45820, CVE-2026-47838, CVE-2026-47842, CVE-2026-47879, CVE-2026-47885, CVE-2026-47886, CVE-2026-47889, CVE-2026-59276, CVE-2026-59280, CVE-2026-59281, CVE-2026-59282, CVE-2026-59283, CVE-2026-59284, CVE-2026-59316, CVE-2026-59322, CVE-2026-59324, CVE-2026-110816, CVE-2026-111756, and CVE-2026-116689.
 
+>[!note] Detailed vulnerability reports for the vulnerabilities addressed in this release are available here: [Security Vulnerability Report](../vulnerability-report).
+
 ## Improvements
 
 - [V9-146, SQ-1127]: Object Extensions can now store their entries in a custom HDAP naming context. The new Data Source Setting has two options: Default keeps the internal `cn=extendedxjoin` store, and Custom uses Local VDS.
