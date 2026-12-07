@@ -43,7 +43,7 @@ The table below shows the mapping between the Identity Data Management applicati
 | 8.5.7                                                                                    | 1.5.7                                |
 | 8.5.8                                                                                    | 1.5.8                                |
 | 8.5.9                                                                                    | 1.5.9                                |
-
+| 8.5.10                                                                                   | 1.5.10                                |
 
 
 Ensure that you specify your target version when running installation and update commands that are listed in this document.  
