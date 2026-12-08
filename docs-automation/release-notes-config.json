@@ -1,0 +1,31 @@
+{
+  "_comment": "Single source of truth for release notes automation. Lives only on main. Read by the Cursor Automation and by scripts/validate_release_notes.py (pulled from main by the PR check shim on v7.4, v8.1, v9).",
+  "ticketPrefixes": ["V9", "API", "IV4", "SQ"],
+  "inputDir": "docs-automation/inputs",
+  "streams": {
+    "v7.4": {
+      "baseBranch": "v7.4",
+      "versionPrefix": "7.4.",
+      "releaseNotesDir": "documentation/release-notes",
+      "fileTemplate": "v{major}{minor}{patch}-release-notes.md",
+      "indexFile": "documentation/release-notes/TOC.md",
+      "vulnerabilityReport": null
+    },
+    "v8.1": {
+      "baseBranch": "v8.1",
+      "versionPrefix": "8.",
+      "releaseNotesDir": "documentation/maintenance/release-notes",
+      "fileTemplate": "iddm-{major}-{minor}-{patch}.md",
+      "indexFile": "documentation/maintenance/release-notes/release-notes.md",
+      "vulnerabilityReport": "documentation/maintenance/vulnerability-report.md"
+    },
+    "v9": {
+      "baseBranch": "v9",
+      "versionPrefix": "9.",
+      "releaseNotesDir": "documentation/maintenance/release-notes",
+      "fileTemplate": "iddm-{major}-{minor}-{patch}.md",
+      "indexFile": "documentation/maintenance/release-notes/release-notes.md",
+      "vulnerabilityReport": "documentation/maintenance/vulnerability-report.md"
+    }
+  }
+}

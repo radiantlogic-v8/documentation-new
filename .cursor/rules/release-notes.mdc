@@ -1,0 +1,88 @@
+---
+description: RadiantOne release notes automation rules (v7.4, v8.1, v9). Use when creating or editing release notes, vulnerability reports, or release index entries from a dev input list.
+alwaysApply: false
+---
+
+# Release notes automation rules
+
+Source of truth: this file and `docs-automation/release-notes-config.json`, both on `origin/main`.
+Read both from `origin/main` before any edit. Do not edit them in a release run.
+
+## 1. Routing
+
+- Parse the release version from the request (`vX.Y.Z`).
+- Find the stream in the config: `7.4.x` maps to `v7.4`, `8.x.x` maps to `v8.1`, `9.x.x` maps to `v9`.
+- Create the release branch from `origin/<baseBranch>`, named `release-notes/vX-Y-Z` (for example `release-notes/v9-1-2`).
+- If an open PR for that release branch already exists, update it. Do not open a duplicate.
+- Never commit to `main`, `v7.4`, `v8.1`, or `v9` directly. Only open a PR.
+
+## 2. Inputs
+
+- Save the dev team's list exactly as received to `docs-automation/inputs/vX.Y.Z.md` on the release branch.
+- Do not reformat, reorder, or edit the input file.
+- Severity for each CVE must come from the input, written as one of `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, on the CVE's line or under a heading with that severity.
+
+## 3. Writing rules
+
+- Rewrite terse dev items into clear, customer-facing sentences. Keep the meaning.
+- Do not add facts, versions, dates, impacts, or workarounds that are not in the input.
+- Keep every ticket ID (`V9-`, `API-`, `IV4-`, `SQ-`) and every CVE exactly as written. Use ASCII hyphens.
+- Do not add a ticket ID or CVE that is not in the input.
+- Omit empty sections. Keep the section order used by the most recent release on the same branch.
+- Use `Month DD, YYYY` for dates (for example `December 08, 2026`). If the date is missing, ask in Slack and stop.
+
+## 4. Severity rule (never guess)
+
+- Use only the severity stated in the input for each CVE.
+- If the input does not state a severity for a CVE, write `TBD` in that CVE's severity cell of the vulnerability report and list it under "Needs review" in the PR and in the Slack reply.
+- Do not infer severity from the CVE number, the product, the title, or other CVEs.
+- The validator fails on `TBD`. Do not remove the `TBD` yourself.
+
+## 5. Files per stream
+
+### v7.4 (`baseBranch: v7.4`)
+
+- Release notes: `documentation/release-notes/v7<minor><patch>-release-notes.md` (for example `v7427-release-notes.md` for 7.4.27).
+- Frontmatter `title` and `description`: `v7.4.<patch> Release Notes` only. H1: `# RadiantOne v7.4.<patch> Release Notes`.
+- Date line under the H1: `Month DD, YYYY`.
+- Sections: copy the boilerplate for `Supported Platforms` and `Patch Installers` from the previous v7.4 release. Then `Security-Vulnerability-Fixes`, `Improvements`, `Bug Fixes`, `Known Issues/Important Notes`, `How to Report Problems and Provide Feedback`.
+- Index: add `- [v7.4.<patch> Release Notes](v7<minor><patch>-release-notes.md)` to `documentation/release-notes/TOC.md`, directly after the previous v7.4 line.
+- No vulnerability report on v7.4.
+
+### v8.1 and v9 (`baseBranch: v8.1` or `v9`)
+
+- Release notes: `documentation/maintenance/release-notes/iddm-<major>-<minor>-<patch>.md`.
+- Frontmatter `title` and `description`: `RadiantOne IDDM v<X.Y.Z> Release Notes` only.
+- H1: `# RadiantOne Identity Data Management v<X.Y.Z> Release Notes`.
+- Date line under the H1.
+- Sections, in this order when present: `Security Vulnerability Fixes`, `Improvements`, `Bug Fixes`, `Deprecated Features`, `Known Issues`, `How to Report Problems and Provide Feedback`. Each section that has content gets a jump link at the top.
+- In `Security Vulnerability Fixes`, list the CRITICAL and HIGH CVEs, then the note: `[!note] Detailed vulnerability reports ... [Security Vulnerability Report](../vulnerability-report)`.
+- Index: `documentation/maintenance/release-notes/release-notes.md`. Add `- [vX.Y.Z](../../maintenance/release-notes/iddm-X-Y-Z) - Release Date: <Month DD, YYYY>` after the previous line for the same major version. On `v8.1` the link ends with `.md`. On `v9` it does not. Match the existing lines on that branch.
+- Vulnerability report: `documentation/maintenance/vulnerability-report.md`. Add a new `## vX.Y.Z` section above the previous release section, with `Release date: <Month DD, YYYY>` and a table `Issue Severity | Problem Title | CVE`. Sort rows CRITICAL, HIGH, MEDIUM, LOW. Include every CVE from the input exactly once.
+
+## 6. Idempotency
+
+- If the release file, index line, or vulnerability section already exists on the release branch, update it in place.
+- Never duplicate an index line or a `##` section.
+- If the release date changes, update the date in all three places (release file, index, vulnerability report).
+
+## 7. Validation
+
+- Run `scripts/validate_release_notes.py` from `origin/main` against the release branch:
+  `python3 .automation-main/scripts/validate_release_notes.py --repo . --config .automation-main/docs-automation/release-notes-config.json --base-branch <base> --input docs-automation/inputs/vX.Y.Z.md`
+- Fix every FAIL before opening the PR. Report every WARN in Slack and in the PR.
+- Do not change the validator or config to make a check pass.
+
+## 8. PR description
+
+Include:
+
+1. The validator report (the markdown table).
+2. A before/after table: `| Ticket / CVE | Dev input | Final release note text |`. One row per ticket ID and per CVE.
+3. A "Needs review" list: every `TBD` severity and every WARN.
+
+## 9. Slack replies (always reply in the triggering thread)
+
+- Success: PR link, base branch, files changed, ticket and CVE counts, and any "Needs review" items.
+- Blocked: say what stopped the run, which step, and what to send next. Never exit without a reply.
+- Do not paste the full release notes into Slack.
