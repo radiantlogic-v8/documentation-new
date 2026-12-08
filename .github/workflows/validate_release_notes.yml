@@ -1,0 +1,52 @@
+name: Validate Release Notes
+
+# Thin shim. The validator and config live only on main; this job checks them out
+# from main so every release branch uses the same rules.
+
+on:
+  pull_request:
+    branches: [v7.4, v8.1, v9]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate release notes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout validator and config from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: .automation-main
+          sparse-checkout: |
+            scripts
+            docs-automation/release-notes-config.json
+          sparse-checkout-cone-mode: false
+
+      - name: Validate release notes change set
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          CHANGED=$(git diff --name-only "origin/$BASE_REF...HEAD")
+          RELEASE_PATHS='^documentation/(maintenance/)?release-notes/|^documentation/maintenance/vulnerability-report\.md$'
+          if ! echo "$CHANGED" | grep -qE "$RELEASE_PATHS"; then
+            echo "No release notes or vulnerability report changes in this PR; nothing to validate."
+            exit 0
+          fi
+          INPUT=$(echo "$CHANGED" | grep -E '^docs-automation/inputs/v[0-9]+\.[0-9]+\.[0-9]+\.md$' | head -n 1 || true)
+          if [ -z "$INPUT" ]; then
+            echo "::error::Release notes changed but no dev input found at docs-automation/inputs/vX.Y.Z.md"
+            exit 1
+          fi
+          python3 .automation-main/scripts/validate_release_notes.py \
+            --repo . \
+            --config .automation-main/docs-automation/release-notes-config.json \
+            --base-branch "$BASE_REF" \
+            --input "$INPUT" | tee -a "$GITHUB_STEP_SUMMARY"
