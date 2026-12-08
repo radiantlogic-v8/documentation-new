@@ -5,7 +5,7 @@ description: RadiantOne IDDM v9.1.1 Release Notes
 
 # RadiantOne Identity Data Management v9.1.1 Release Notes
 
-December 07, 2026
+December 08, 2026
 
 These release notes contain important information about improvements and bug fixes for RadiantOne Identity Data Management v9.1.1
 
