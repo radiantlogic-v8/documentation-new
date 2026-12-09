@@ -263,6 +263,8 @@ To install the first node:
       >[!warning]
       >If you are using an external ZooKeeper ensemble, also enter the comma-separated list of nodes in the zk.connstring property. E.g. zk1:2181,zk2:2181,zk3:2181
 
+      >[!note] In v7.4.27 and later, if node.use.local.zk is set to true and an external ZooKeeper ensemble is entered in zk.connstring, the node uses the external ensemble. Local ZooKeeper is not started, and the local ZooKeeper settings are ignored. In earlier versions, this combination can cause the first-node install to fail with a NullPointerException.
+
     The following image depicts the install-sample.properties file for the first node in a cluster. For details about properties files for follower nodes, see the Using a Manually Edited Properties File on Follower Nodes section.
 
     >[!warning] Do not use underscores in the Hostname or Cluster Name. <br> <br> It is recommended that you edit the properties file in a text editor such as Notepad or Notepad++. Adding carriage returns in other text editors may result in properties being misread during the installation process.
