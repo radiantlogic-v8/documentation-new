@@ -231,7 +231,6 @@ If you have ZooKeeper deployed in an external ensemble, you must update it separ
    * /bin/ &nbsp;&nbsp; - Copy this folder.
    * /setup/ &nbsp;&nbsp; - Remove from target first – remove all jars, then copy this folder. 
    * /zookeeper/bin/ &nbsp;&nbsp; - Remove from target first, then copy this folder.
-   * /zookeeper/conf &nbsp;&nbsp; - Copy and replace the files in the target.
    * /zookeeper/docs/ &nbsp;&nbsp; - Remove from target first, then copy this folder. 
    * /zookeeper/lib/ &nbsp;&nbsp; - Remove from target first, then copy this folder. 
    * /jdk/ &nbsp;&nbsp; - Remove from target first, then copy this folder. 
