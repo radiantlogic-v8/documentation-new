@@ -134,7 +134,7 @@ Referential integrity is not enabled by default. To enable and configure it, fol
 
 ### Dynamic Groups
 
-For dynamic groups, the membership is determined by search criteria using an LDAP URL as opposed to being maintained explicitly in a list. For example, suppose that you want a Sales group to contain every employee that has a title of Sales Manager. To do this, you create a dynamic group named Sales associated with the groupOfURLs objectclass. Then, instead of statically assigning member DNs as unique members (in the member or uniqueMember attribute), you define a memberURL attribute that contains the LDAP URL and criteria (seach base, scope and filter) to be used for determining members of the group. 
+For dynamic groups, the membership is determined by search criteria using an LDAP URL as opposed to being maintained explicitly in a list. For example, suppose that you want a Sales group to contain every employee that has a title of Sales Manager. To do this, you create a dynamic group named Sales associated with the groupOfURLs objectclass. Then, instead of statically assigning member DNs as unique members (in the member or uniqueMember attribute), you define a memberURL attribute that contains the LDAP URL and criteria (search base, scope and filter) to be used for determining members of the group. 
 
 Dynamic groups are not enabled by default. Therefore, any groups in RadiantOne associated with the groupOfURLs objectclass will have their memberURL returned directly to clients as is. This group could be in a RadiantOne Directory store, or virtualized from some LDAP backend. 
 
@@ -145,7 +145,7 @@ To enable support for dynamic groups, follow the steps below.
 
 1.	Click **+DYNAMIC GROUP**.
 
-1.	Click ![folder icon](Media/folder-icon.jpg) and browse to the exact group entry that you like RadiantOne to automatically evaluate members for and click **SELECT**. To configure this logic for multiple groups located in the same container, just enter an LDAP URL that encompasses all groups instead of browsing to the exact group entry. E.g. ldap:///cn=config??sub?(objectClass=groupOfURLs) could be used to indicate all dynamic groups located below cn=config. If you are not knowledgeable about LDAP URL syntax, just browse to the container/parent node where all dynamic groups are located and the LDAP URL is automatically calculated for you.
+1.	Click ![folder icon](Media/folder-icon.jpg) and browse to the exact group entry that you would like RadiantOne to automatically evaluate members for and click **SELECT**. To configure this logic for multiple groups located in the same container, just enter an LDAP URL that encompasses all groups instead of browsing to the exact group entry. E.g. ldap:///cn=config??sub?(objectClass=groupOfURLs) could be used to indicate all dynamic groups located below cn=config. If you are not knowledgeable about LDAP URL syntax, just browse to the container/parent node where all dynamic groups are located and the LDAP URL is automatically calculated for you.
 1.	Click **ADD**. Below is an example of a dynamic group indicating a memberURL of: ldap:///o=companydirectory?1.1?sub?(l=San Mateo) and how this would be configured respectively.
 	![Dynamic Group Example](Media/dynamic-group-ex.jpg)<br>
 	![Dynamic Group Config Example](Media/dynamic-group.jpg)
@@ -154,9 +154,8 @@ To enable support for dynamic groups, follow the steps below.
 1.	Repeat these steps to add all dynamic groups. 
 
 1.	Click **SAVE**.
-1.	The member attribute (member or uniquemember) that returns the group members for a dynamic group is globally defined for the RadiantOne service. No matter how many locations you have configured dynamic groups for, they will share the same attribute name for the members. To define which attribute is used, select the *Root Naming Context* node in the Directory Namespace. Select the **SPECIAL ATTRIBUTES** tab. Select either member or uniquemember from the Member Attribute drop-down list. This will determine the attribute name that will contain the members of the dynamic groups.
 
-   ![Dynamic Group Member Attribute](Media/member-attribute.jpg)
+The attribute that contains the members of dynamic groups (member or uniqueMember) is not set per naming context. It is a global setting. See [Dynamic Group Member Attribute](#dynamic-group-member-attribute).
 
 If the dynamic group configured above is in a proxy view of an LDAP backend (as opposed to located in a RadiantOne Directory store), you must configure DN Remapping for the memberURL attribute.
 
@@ -179,6 +178,25 @@ For groups defined in this section, RadiantOne automatically evaluates and compu
 >[!note] 
 >To avoid returning duplicate entries, when a dynamic group is queried in RadiantOne, if both member and memberURL are requested, the memberURL attribute is not returned.
 
+#### Dynamic Group Member Attribute
+
+The member attribute (member or uniqueMember) that contains the computed members of a dynamic group is defined globally for the RadiantOne service. All dynamic groups, in every naming context, use the same member attribute. You cannot set a different member attribute for an individual naming context.
+
+To define the member attribute, follow the steps below.
+
+1.	From the Control Panel > Setup > Directory Namespace > Namespace Design, select the **Root Naming Contexts** node.
+1.	Click the **SPECIAL ATTRIBUTES** tab. The Dynamic Groups section is displayed.
+1.	Select either member or uniqueMember from the **Member Attribute** drop-down list.
+1.	Click **SAVE**.
+
+The selected attribute is applied to the dynamic groups configured in all naming contexts.
+
+![Dynamic Group Member Attribute and Group Locations](Media/dynamic-group-global-settings.jpg)
+
+The **Group Locations** table on this tab is a read-only view of all dynamic groups configured across all naming contexts, and shows whether caching is enabled for each one. You cannot add or remove dynamic groups from this table. To add or remove a dynamic group, select the specific root naming context and use the Dynamic Groups section on its **Special Attributes** tab, as described in the steps above. When you delete a dynamic group from a naming context, it is also removed from the Group Locations table.
+
+>[!note] To read or update the member attribute with the REST API, use the global special attributes endpoint of the Directory Namespace service (`/special_attributes/global`). The request body takes the `memberAttribute` property with a value of `MEMBER` or `UNIQUE_MEMBER`, for example: `{"memberAttribute":"UNIQUE_MEMBER"}`. The special attributes endpoint for an individual naming context (`/naming_contexts/{baseDn}/special_attributes`) returns the current global value in `dynamicGroupSettings.memberAttribute`.
+
 #### Caching Dynamic Groups
 
 If the dynamic groups are from a proxy view of an LDAP backend you can choose to cache the group entries. If the dynamic groups are in a RadiantOne Directory store, you cannot cache them since persistent cache is not applicable for RadiantOne Directory stores. 
@@ -198,8 +216,7 @@ If you require the group members to be cached as static group entries, check the
 
 Some directory vendors, like Microsoft Active Directory, support nested groups where groups can be members of other groups. For clients that are unable to process nested groups, RadiantOne can flatten them and return all members in a single response. The unnest groups setting is applicable to identity views that have been configured for persistent cache. Flattening nested groups adds processing overhead to RadiantOne, so persistent cache is required for optimal performance.  After the persistent cache is configured you can configure the unnest groups setting and then reinitialize the cache. The unnest group setting is not applicable to RadiantOne Directory stores.
 
->[!note] 
->Using a computed attribute in the virtual view to unnest groups is an alternative to using the unnest groups setting. However, the computed attribute approach does not support circular groups (GroupA is a member of GroupB and Group B is a member of GroupA) whereas the unnest groups setting does.
+>[!note] Using a computed attribute in the virtual view to unnest groups is an alternative to using the unnest groups setting. However, the computed attribute approach does not support circular groups (GroupA is a member of GroupB and Group B is a member of GroupA) whereas the unnest groups setting does.
 
 The unnest groups setting is not enabled by default. To define a naming context that contains nested groups that RadiantOne should automatically flatten for client queries, follow the steps below.
 
