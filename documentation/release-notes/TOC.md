@@ -31,6 +31,7 @@ description: v7.4 Release Notes
 - [v7.4.25 Release Notes](v7425-release-notes.md)
 - [v7.4.26 Release Notes](v7426-release-notes.md)
 - [v7.4.27 Release Notes](v7427-release-notes.md)
+- [v7.4.98 Release Notes](v7498-release-notes.md)
 
 
 
