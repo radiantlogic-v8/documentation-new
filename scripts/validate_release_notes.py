@@ -156,22 +156,50 @@ def vulnerability_section(text, expected):
     return "\n".join(lines[start + 1:stop])
 
 
+BRACKET_RE = re.compile(r"\[([^\[\]]+)\]")
+
+
+def extract_tickets(text, prefixes):
+    """Extract ticket IDs, expanding shorthand numbers inside brackets like [IV4-958,985 SQ-2213]."""
+    if not prefixes:
+        return set()
+    prefix_alt = "|".join(re.escape(p) for p in prefixes)
+    full_re = re.compile(r"\b(%s)-(\d+)\b" % prefix_alt)
+    token_re = re.compile(r"\b(?:(?P<prefix>%s)-(?P<num>\d+)|(?P<bare>\d+))\b" % prefix_alt)
+    tickets = {"%s-%s" % (p, n) for p, n in full_re.findall(text)}
+    for bracket in BRACKET_RE.findall(text):
+        current_prefix = None
+        for match in token_re.finditer(bracket):
+            if match.group("prefix"):
+                current_prefix = match.group("prefix")
+                tickets.add("%s-%s" % (current_prefix, match.group("num")))
+            elif current_prefix and match.group("bare"):
+                tickets.add("%s-%s" % (current_prefix, match.group("bare")))
+    return tickets
+
+
 def vulnerability_rows(section):
-    """Map CVE -> list of severities, one entry per table row that mentions the CVE."""
+    """Map CVE -> list of (severity_or_None, title_or_None), one entry per table row."""
     rows = {}
     for line in section.splitlines():
         cves = CVE_RE.findall(line)
         if not cves:
             continue
         severity = SEVERITY_RE.search(line)
+        title = None
+        stripped = line.strip()
+        if stripped.startswith("|"):
+            cells = [c.strip() for c in stripped.strip("|").split("|")]
+            if len(cells) >= 3:
+                title = cells[1]
         for cve in cves:
-            rows.setdefault(cve, []).append(severity.group(1) if severity else None)
+            rows.setdefault(cve, []).append((severity.group(1) if severity else None, title))
     return rows
 
 
-def parse_input(text, ticket_re):
+def parse_input(text, prefixes):
     """Return (ticket IDs, CVE -> severity or None, list of conflict messages)."""
-    tickets = set(ticket_re.findall(text))
+    tickets = extract_tickets(text, prefixes)
     found = {}
     context = None
     for line in text.splitlines():
@@ -233,7 +261,7 @@ def main(argv=None):
         return 2
     stream = streams[stream_key]
 
-    ticket_re = re.compile(r"\b(?:%s)-\d+\b" % "|".join(config.get("ticketPrefixes", [])))
+    ticket_prefixes = config.get("ticketPrefixes", [])
     results = Results()
 
     name_match = INPUT_NAME_RE.match(os.path.basename(args.input))
@@ -260,7 +288,7 @@ def main(argv=None):
         return finish(results, args.report)
 
     input_text = read_text(input_path)
-    input_tickets, input_severity, input_conflicts = parse_input(input_text, ticket_re)
+    input_tickets, input_severity, input_conflicts = parse_input(input_text, ticket_prefixes)
     input_cves = set(input_severity)
 
     release_text = read_text(release_path)
@@ -356,7 +384,7 @@ def main(argv=None):
     if not input_tickets:
         results.add("WARN", "ticket IDs", "no ticket IDs found in dev input")
     else:
-        output_tickets = set(ticket_re.findall(release_text))
+        output_tickets = extract_tickets(release_text, ticket_prefixes)
         missing = sorted(input_tickets - output_tickets)
         extra = sorted(output_tickets - input_tickets)
         problems = [("FAIL", "dropped from release notes: %s" % ", ".join(missing))] if missing else []
@@ -378,13 +406,15 @@ def main(argv=None):
             if len(occurrences) > 1:
                 problems.append(("FAIL", "%s appears %d times in vulnerability report; expected once" % (cve, len(occurrences))))
                 continue
-            report_sev, input_sev = occurrences[0], input_severity[cve]
+            (report_sev, report_title), input_sev = occurrences[0], input_severity[cve]
             if report_sev is None:
                 problems.append(("FAIL", "%s has no severity in vulnerability report" % cve))
             elif input_sev is None:
                 problems.append(("WARN", "%s: input gives no severity; report shows %s. Reviewer must confirm, not guessed" % (cve, report_sev)))
             elif report_sev != input_sev:
                 problems.append(("FAIL", "%s severity mismatch: input %s, report %s" % (cve, input_sev, report_sev)))
+            if report_title is not None and (not report_title or report_title.upper() == "TBD"):
+                problems.append(("FAIL", "%s has missing or TBD Problem Title in vulnerability report" % cve))
         extra_report = sorted(set(rows) - input_cves)
         if extra_report:
             problems.append(("FAIL", "in vulnerability report but not in input: %s" % ", ".join(extra_report)))

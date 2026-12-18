@@ -21,6 +21,7 @@ Read both from `origin/main` before any edit. Do not edit them in a release run.
 - Save the dev team's list exactly as received to `docs-automation/inputs/vX.Y.Z.md` on the release branch.
 - Do not reformat, reorder, or edit the input file.
 - Severity for each CVE must come from the input, written as one of `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, on the CVE's line or under a heading with that severity.
+- Use the version and date from the message text first. If they're missing there, use the attached file's title, heading, or frontmatter. If the file's values conflict, or neither source has them, stop and reply Blocked.
 
 ## 3. Writing rules
 
@@ -30,6 +31,11 @@ Read both from `origin/main` before any edit. Do not edit them in a release run.
 - Do not add a ticket ID or CVE that is not in the input.
 - Omit empty sections. Keep the section order used by the most recent release on the same branch.
 - Use `Month DD, YYYY` for dates (for example `December 08, 2026`). If the date is missing, ask in Slack and stop.
+- Security fixes: one bullet per ticket, in this form:
+  - [IV4-891, SQ-2104]: Fix to address: CVE-A, CVE-B, ..., and CVE-Z.
+  List every CVE for the ticket, comma-separated, in input order, with "and" before the last one. Do not put severity in the release notes text.
+- Bug fixes: every item starts with "Fixed an issue".
+- A bare number in a bracket takes the prefix of the nearest earlier ticket in that bracket. [IV4-958,985 SQ-2213] means IV4-958, IV4-985, and SQ-2213. Write out every expanded ID.
 
 ## 4. Severity rule (never guess)
 
@@ -37,6 +43,7 @@ Read both from `origin/main` before any edit. Do not edit them in a release run.
 - If the input does not state a severity for a CVE, write `TBD` in that CVE's severity cell of the vulnerability report and list it under "Needs review" in the PR and in the Slack reply.
 - Do not infer severity from the CVE number, the product, the title, or other CVEs.
 - The validator fails on `TBD`. Do not remove the `TBD` yourself.
+- Severity appears only in the vulnerability report, never in the release notes text.
 
 ## 5. Files per stream
 
@@ -56,9 +63,9 @@ Read both from `origin/main` before any edit. Do not edit them in a release run.
 - H1: `# RadiantOne Identity Data Management v<X.Y.Z> Release Notes`.
 - Date line under the H1.
 - Sections, in this order when present: `Security Vulnerability Fixes`, `Improvements`, `Bug Fixes`, `Deprecated Features`, `Known Issues`, `How to Report Problems and Provide Feedback`. Each section that has content gets a jump link at the top.
-- In `Security Vulnerability Fixes`, list the CRITICAL and HIGH CVEs, then the note: `[!note] Detailed vulnerability reports ... [Security Vulnerability Report](../vulnerability-report)`.
+- In `Security Vulnerability Fixes`, use the security bullet format from section 3, then the note: `>[!note] Detailed vulnerability reports for the vulnerabilities addressed in this release are available here: [Security Vulnerability Report](../vulnerability-report).`
 - Index: `documentation/maintenance/release-notes/release-notes.md`. Add `- [vX.Y.Z](../../maintenance/release-notes/iddm-X-Y-Z) - Release Date: <Month DD, YYYY>` after the previous line for the same major version. On `v8.1` the link ends with `.md`. On `v9` it does not. Match the existing lines on that branch.
-- Vulnerability report: `documentation/maintenance/vulnerability-report.md`. Add a new `## vX.Y.Z` section above the previous release section, with `Release date: <Month DD, YYYY>` and a table `Issue Severity | Problem Title | CVE`. Sort rows CRITICAL, HIGH, MEDIUM, LOW. Include every CVE from the input exactly once.
+- Vulnerability report: `documentation/maintenance/vulnerability-report.md`. Add a new `## vX.Y.Z` section above the previous release section, with `Release date: <Month DD, YYYY>` and a table `Issue Severity | Problem Title | CVE`. Sort rows CRITICAL, HIGH, MEDIUM, LOW. Include every CVE from the input exactly once. Problem Title comes from the dev input line for that CVE. Do not write a generic title. If a CVE has no title in the input, write TBD and list it under Needs review.
 
 ## 6. Idempotency
 
@@ -79,10 +86,10 @@ Include:
 
 1. The validator report (the markdown table).
 2. A before/after table: `| Ticket / CVE | Dev input | Final release note text |`. One row per ticket ID and per CVE.
-3. A "Needs review" list: every `TBD` severity and every WARN.
+3. A "Needs review" list: every `TBD` severity or Problem Title and every WARN.
 
 ## 9. Slack replies (always reply in the triggering thread)
 
-- Success: PR link, base branch, files changed, ticket and CVE counts, and any "Needs review" items.
+- Success: PR link, base branch, files changed, ticket and CVE counts, and any "Needs review" items. Include the full PR URL in the body, and say which version and date were used, and whether each came from the message or the file.
 - Blocked: say what stopped the run, which step, and what to send next. Never exit without a reply.
 - Do not paste the full release notes into Slack.
