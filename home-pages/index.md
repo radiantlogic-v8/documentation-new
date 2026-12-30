@@ -317,8 +317,20 @@ A rich set of HTTP-based API's have been developed on top of LDAP, to provide br
   > [API Developer Guide - v8.5.6](/api/v8.5.6)
   > Version 8.5.6 of RadiantOne Identity Data Management Configuration API.
 
-  > [API Developer Guide - v9.0.0](/api/v9.0.0)
-  > Version 9.0.0 of RadiantOne Identity Data Management Configuration API.
+  > [API Developer Guide - v8.5.7](/api/v8.5.7)
+  > Version 8.5.7 of RadiantOne Identity Data Management Configuration API.
+
+  > [API Developer Guide - v8.5.8](/api/v8.5.8)
+  > Version 8.5.8 of RadiantOne Identity Data Management Configuration API.
+
+  > [API Developer Guide - v8.5.9](/api/v8.5.9)
+  > Version 8.5.9 of RadiantOne Identity Data Management Configuration API.
+
+  > [API Developer Guide - v8.5.10](/api/v8.5.10)
+  > Version 8.5.10 of RadiantOne Identity Data Management Configuration API.
+
+  > [API Developer Guide - v8.5.11](/api/v8.5.11)
+  > Version 8.5.11 of RadiantOne Identity Data Management Configuration API.
   
 </section>
 
