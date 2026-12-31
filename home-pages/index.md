@@ -332,7 +332,7 @@ A rich set of HTTP-based API's have been developed on top of LDAP, to provide br
   > [API Developer Guide - v8.5.11](/api/v8.5.11)
   > Version 8.5.11 of RadiantOne Identity Data Management Configuration API.
 
-  > [API Developer Guide - v8.5.11](/api/v8.5.12)
+  > [API Developer Guide - v8.5.12](/api/v8.5.12)
   > Version 8.5.12 of RadiantOne Identity Data Management Configuration API.
   
 </section>
