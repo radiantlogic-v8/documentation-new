@@ -11,6 +11,7 @@ description: RadiantOne IDDM Release Notes
 - [v9.1.0](../../maintenance/release-notes/iddm-9-1-0) - Release Date: November 20, 2026
 - [v9.1.1](../../maintenance/release-notes/iddm-9-1-1) - Release Date: December 08, 2026
 - [v9.1.2](../../maintenance/release-notes/iddm-9-1-2) - Release Date: December 18, 2026
+- [v9.1.3](../../maintenance/release-notes/iddm-9-1-3) - Release Date: December 31, 2026
 
 
 
